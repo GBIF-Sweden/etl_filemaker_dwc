@@ -47,12 +47,12 @@ occurrence:
     CollMonth: month
     CollDay: day
     Lithostratigraphy: lithostratigraphicTerms
-    PeriodMax: latestPeriodOrHighestSystem
-    EpochMax: latestEpochOrHighestSeries
-    StageMax: latestAgeOrHighestStage
-    PeriodMin: earliestPeriodOrLowestSystem
-    EpochMin: earliestEpochOrLowestSeries
-    StageMin: earliestAgeOrLowestStage
+    PeriodMax: earliestPeriodOrLowestSystem
+    EpochMax: earliestEpochOrLowestSeries
+    StageMax: earliestAgeOrLowestStage
+    PeriodMin: latestPeriodOrHighestSystem
+    EpochMin: latestEpochOrHighestSeries
+    StageMin: latestAgeOrHighestStage
     Latitude: verbatimLatitude
     Longitude: verbatimLongitude
     Continent: continent
