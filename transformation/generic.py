@@ -379,6 +379,21 @@ def split(df: pd.DataFrame, column: str, delimiter: str) -> pd.DataFrame:
     return df
 
 
+def split_to_columns(df: pd.DataFrame, column: str, delimiter: str) -> pd.DataFrame:
+    """Splits a column into several columns by delimiter."""
+    df = df.copy()
+
+    if column not in df.columns:
+        raise ValueError(f"Column '{column}' not found in the DataFrame.")
+
+    split_columns = df[column].astype("string").str.split(delimiter, expand=True)
+    split_columns = split_columns.apply(lambda values: values.str.strip())
+    split_columns.columns = [f"{column}_{index}" for index in range(1, len(split_columns.columns) + 1)]
+    df[split_columns.columns] = split_columns
+
+    return df
+
+
 def group_by_and_aggregate(df: pd.DataFrame, group_by_column: str, aggregate_column: str,
                            as_list: bool = True) -> pd.DataFrame:
     """Groups by the group_by_column and aggregates the values of the aggregate_column into a flat list"""

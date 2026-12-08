@@ -107,6 +107,29 @@ occurrence:
     - function: convert_date_columns
       params:
         date_column: modified
+    - function: split_to_columns
+      params:
+        column: verbatimCoordinates
+        delimiter: "/"
+    - function: dms_to_decimal_coordinate
+      params:
+        dms_column: verbatimCoordinates_1
+        decimal_column: decimalLatitude
+    - function: dms_to_decimal_coordinate
+      params:
+        dms_column: verbatimCoordinates_2
+        decimal_column: decimalLongitude
+    - function: validate_decimal_coordinates
+    - function: join_columns
+      params:
+        firstcolumn: decimalLatitude
+        secondcolumn: decimalLongitude
+        targetcolumn: lat_long
+        delimiter: ","
+    - function: duplicate_column
+      params:
+        source_column: lat_long
+        target_column: geo
     - function: drop_unmapped_columns
       params: {}
   unmapped:
@@ -125,6 +148,8 @@ occurrence:
     - altitud_max_m
     - altitud_min_ft
     - altitud_min_m
+    - verbatimCoordinates_1
+    - verbatimCoordinates_2
     - collectionCodeDwc
   load:
     database_table_pk_column: 'occurrenceID'

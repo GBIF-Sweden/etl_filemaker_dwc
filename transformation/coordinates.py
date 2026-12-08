@@ -136,6 +136,7 @@ def dms_to_decimal_coordinate(
         .astype("string")
         .str.upper()
         .str.replace("''", " ", regex=False)
+        .str.replace(",", ".", regex=False)
         .str.replace(r"[°º˚′'’″\"”]", " ", regex=True)
         .str.replace(r"\s+", " ", regex=True)
         .str.strip()
