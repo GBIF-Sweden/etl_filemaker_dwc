@@ -1,18 +1,11 @@
 dataset: algae
-dwca_metadata:
-  dataset_name: "NRM Algae Collection"
-  description: "Darwin Core Archive export for the NRM algae collection."
-  citation: "NRM Algae Collection. Darwin Core Archive export."
-  rights: "CC BY 4.0"
-  license: "https://creativecommons.org/licenses/by/4.0/"
 occurrence:
   defaults:
+    collectionName: Algae Collection
+    collectionCode: algae
+    collectionCodeDwc: Algae
     basisOfRecord: PreservedSpecimen
-    institutionCode: S
-    collectionCode: Algae
-    institutionID: ''
-    collectionID: ''
-    kingdom: ''
+    institutionCode: NRM
   extract:
     delimiter: ;
     encoding: utf8
@@ -27,22 +20,27 @@ occurrence:
     aendrad_datum: str
   mapping:
     registreringsnummer_text: catalogNumber
-    skapad_datum: createdDate
+    skapad_datum: catalogedDate
     aendrad_datum: modified
     lokal: locality
     habitat_substrat: habitat
     land: country
     provins: stateProvince
-    distrikt: municipality
+    distrikt: district
+    kontinent: continent
     webbkoordinat: verbatimCoordinates
-    insamlare: recordedBy
+    insamlare: collectors
     insamlingsnummer: recordNumber
     insamlingsaar: year
     insamlingsmaanad: month
     insamlingsdag: day
+    slutaar: endyear
+    slutmaanad: endmonth
+    slutdag: endday
     typ: typeStatus
     annan_etikettinformation: occurrenceRemarks
-    namn_med_auktor: originalNameUsage
+    namn_med_auktor: originalnameBasionym
+    spritsamling: preparations
   transformations:
     - function: clean_whitespace
       params: {}
@@ -50,65 +48,91 @@ occurrence:
       params:
         column_to_check: catalogNumber
     - function: generate_occ_id_triplet
-      params: {}
+      params: 
+        collection_code_column: collectionCodeDwc
+    - function: generate_index_id
+      params:
+        prefix: algae
+#    - function: add_taxon_rank
+    - function: trim_value
+      params:
+        column: year
+        value: ".0"
+        from_start: False
+    - function: trim_value
+      params:
+        column: month
+        value: ".0"
+        from_start: False
+    - function: trim_value
+      params:
+        column: day
+        value: ".0"
+        from_start: False
+    - function: trim_value
+      params:
+        column: endyear
+        value: ".0"
+        from_start: False
+    - function: trim_value
+      params:
+        column: endmonth
+        value: ".0"
+        from_start: False
+    - function: trim_value
+      params:
+        column: endday
+        value: ".0"
+        from_start: False
     - function: create_date
       params:
         col_year: year
         col_month: month
         col_day: day
         col_date: eventDate
+        validate_and_clean: true
+    - function: duplicate_column
+      params:
+        source_column: eventDate
+        target_column: verbatimEventDate
     - function: convert_date_columns
       params:
-        date_column: createdDate
-#    - function: create_dynamicproperties
-#      params:
-#        list_of_columns:
-#          - createdDate
-  unmapped: []
+        date_column: eventDate
+    - function: create_day_of_year
+      params:
+        col_date: eventDate
+        col_day_of_year: startDayOfYear
+    - function: convert_date_columns
+      params:
+        date_column: catalogedDate
+    - function: convert_date_columns
+      params:
+        date_column: modified
+    - function: drop_unmapped_columns
+      params: {}
+  unmapped:
+    - RT90E
+    - RT90E_tolk
+    - RT90N
+    - RT90N_tolk
+    - Rubin1
+    - Rubin1_tolk
+    - Rubin2
+    - Rubin2_tolk
+    - webbkoordinat_tolk
+    - altitud_max_ft
+    - altitud_max_m
+    - altitud_min_ft
+    - altitud_min_m
+    - collectionCodeDwc
   load:
-    database_hostname: localhost
-    database_name: local_filemaker_exports
-    database_port: '3306'
-    database_table: dwc_algae
     database_table_pk_column: 'occurrenceID'
-    delimiter: "\t"
-    encoding: utf8
-    targetFilePath: ./data/BOT/processed/dwc_algae.csv
     write_to_db: false
-    write_to_file: true
+    write_to_file: false
     write_to_dwca: false
-    dwcaPath: ./output/dr41/dr41.zip
     write_to_index: true
     index_path: ./data/BOT/processed/index_algae.json
-    dwc_fields:
-      - occurrenceID
-      - institutionCode
-      - collectionCode
-      - institutionID
-      - collectionID
-      - catalogNumber
-      - modified
-      - basisOfRecord
-      - typeStatus
-      - occurrenceRemarks
-      - recordedBy
-      - recordNumber
-      - year
-      - month
-      - day
-      - eventDate
-      - country
-      - stateProvince
-      - municipality
-      - locality
-      - verbatimCoordinates
-      - habitat
-      - kingdom
-      - originalNameUsage
-      - genus
-      - scientificName
-      - scientificNameAuthorship
-      - dynamicProperties
+
 multimedia:
   defaults:
     collectionCode: Algae
@@ -131,14 +155,14 @@ multimedia:
       params:
         target_column: identifier
         prefix: https://media-service.nrm.se/images?dataset=kbo&id=
-    # - function: drop_matched_string
-    #   params:
-    #     column_to_check: identifier
-    #     string_to_match: tumme
-    # - function: drop_matched_string
-    #   params:
-    #     column_to_check: identifier
-    #     string_to_match: stor
+    - function: drop_matched_string
+      params:
+        column_to_check: identifier
+        string_to_match: tumme
+    - function: drop_matched_string
+      params:
+        column_to_check: identifier
+        string_to_match: stor
     - function: drop_unmapped_columns
       params: {}
     - function: drop_empty_rows
@@ -167,7 +191,14 @@ katalog:
     delimiter: ;
     encoding: latin1
     srcFilePath: ./data/BOT/verbatim/alger/naturarvkatalog.csv
-
+  mapping:
+    familj: family
+  unmapped:
+    - allt_registrerat_norden
+    - allt_registrerat_totalt
+    - allt_registrerat_utomnorden
+  transformations:
+    - function: drop_unmapped_columns
 namn:
   extract:
     delimiter: ;
@@ -178,24 +209,34 @@ namn:
     auktor: scientificNameAuthorship
     slaekte: genus
     aktuellt_namn: isCurrent
+  transformations:
+    - function: duplicate_column
+      params:
+        source_column: scientificName
+        target_column: species
+    - function: drop_unmapped_columns
+  unmapped:
+    - skapad_datum
+    - aendrad_datum
+    - katalogID
 
-best:
-  extract:
-    delimiter: ;
-    encoding: utf8
-    srcFilePath: ./data/BOT/verbatim/alger/naturarvbest.csv
-  mapping:
-    registreringsnummer: catalogNumber
-    artnamn_med_auktor: scientificName
-    bestaemmare: identifiedBy
-    aartal: dateIdentified
-    kommentar: identificationRemarks
+# best:
+#   extract:
+#     delimiter: ;
+#     encoding: utf8
+#     srcFilePath: ./data/BOT/verbatim/alger/naturarvbest.csv
+#   mapping:
+#     registreringsnummer: catalogNumber
+#     artnamn_med_auktor: scientificName
+#     bestaemmare: identifiedBy
+#     aartal: dateIdentified
+#     kommentar: identificationRemarks
 
-exsicat:
-  extract:
-    delimiter: ;
-    encoding: utf8
-    srcFilePath: ./data/BOT/verbatim/alger/naturarvexsickat.csv
+# exsicat:
+#   extract:
+#     delimiter: ;
+#     encoding: utf8
+#     srcFilePath: ./data/BOT/verbatim/alger/naturarvexsickat.csv
 
 merges:
   - source: katalog
