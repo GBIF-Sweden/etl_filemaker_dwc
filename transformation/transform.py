@@ -23,6 +23,7 @@ from transformation.domain import (
     generate_index_id,
     add_taxon_rank,
     add_has_image,
+    generate_previous_identifications,
 )
 from transformation.domain_pal import (
     move_entities_to_column,
@@ -101,6 +102,7 @@ TRANSFORMATION_DISPATCHER: Dict[str, Callable] = {
     "convert_date_columns": convert_date_columns,
     "add_taxon_rank": add_taxon_rank,
     "add_has_image": add_has_image,
+    "generate_previous_identifications": generate_previous_identifications,
 }
 
 

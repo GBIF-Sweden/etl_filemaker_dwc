@@ -40,28 +40,25 @@ def generate_occ_id_triplet(df: pd.DataFrame, collection_code_column: str = 'col
 def generate_index_id(df: pd.DataFrame, prefix: str, use_row_num: bool = False) -> pd.DataFrame:
     """Generates id for index from prefix and catalogNumber."""
     df = df.copy()
-    try:
-        required_cols = ["catalogNumber"]
-        if not all(col in df.columns for col in required_cols):
-            missing = [col for col in required_cols if col not in df.columns]
-            raise KeyError(
-                f"Missing required columns for index id generation: {missing}"
-            )
 
-        suffix = (
-            (df.index + 1).astype(str)
-            if use_row_num
-            else df["catalogNumber"].astype(str)
+    required_cols = ["catalogNumber"]
+    if not all(col in df.columns for col in required_cols):
+        missing = [col for col in required_cols if col not in df.columns]
+        raise KeyError(
+            f"Missing required columns for index id generation: {missing}"
         )
-        df["id"] = [f"{prefix}_{value}" for value in suffix]
 
-        cols = ["id"] + [col for col in df.columns if col != "id"]
-        df = df[cols]
+    suffix = (
+        (df.index + 1).astype(str)
+        if use_row_num
+        else df["catalogNumber"].astype(str)
+    )
+    df["id"] = [f"{prefix}_{value}" for value in suffix]
 
-        return df
-    except Exception as e:
-        logging.exception(f"An error occurred in generate_index_id: {e}")
-        raise
+    cols = ["id"] + [col for col in df.columns if col != "id"]
+    df = df[cols]
+
+    return df
 
 
 def clean_column_sex(df: pd.DataFrame) -> pd.DataFrame:
@@ -213,5 +210,30 @@ def add_has_image(df: pd.DataFrame, image_column: str = "associatedMedia") -> pd
     df["hasImage"] = df[image_column].apply(
         lambda value: True if isinstance(value, list) and len(value) > 0 else ""
     )
+
+    return df
+
+
+def generate_previous_identifications(df: pd.DataFrame) -> pd.DataFrame:
+    """Generates the previousIdentifications column by combining scientificName, identifiedBy and yearIdentified."""
+    df = df.copy()
+
+    def format_identification(row: pd.Series) -> str:
+        scientific_name = row["scientificName"]
+        if pd.isna(scientific_name) or not str(scientific_name).strip():
+            return ""
+
+        parts = [str(scientific_name).strip()]
+        identified_by = row["identifiedBy"]
+        year_identified = row["yearIdentified"]
+
+        if pd.notna(identified_by) and str(identified_by).strip():
+            parts.append(str(identified_by).strip())
+        if pd.notna(year_identified) and str(year_identified).strip():
+            parts.append(f"[{str(year_identified).strip()}]")
+
+        return " ".join(parts)
+
+    df["previousIdentifications"] = df.apply(format_identification, axis=1)
 
     return df

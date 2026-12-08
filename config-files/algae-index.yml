@@ -220,17 +220,33 @@ namn:
     - aendrad_datum
     - katalogID
 
-# best:
-#   extract:
-#     delimiter: ;
-#     encoding: utf8
-#     srcFilePath: ./data/BOT/verbatim/alger/naturarvbest.csv
-#   mapping:
-#     registreringsnummer: catalogNumber
-#     artnamn_med_auktor: scientificName
-#     bestaemmare: identifiedBy
-#     aartal: dateIdentified
-#     kommentar: identificationRemarks
+best:
+  extract:
+    delimiter: ;
+    encoding: utf8
+    srcFilePath: ./data/BOT/verbatim/alger/naturarvbest.csv
+  mapping:
+    registreringsnummer: catalogNumber
+    artnamn_med_auktor: scientificName
+    bestaemmare: identifiedBy
+    aartal: yearIdentified
+  unmapped:
+    - kommentar
+    - bestaemningsordning
+    - bestaemningsID
+    - skapad_datum
+    - aendrad_datum
+    - scientificName
+    - identifiedBy
+    - yearIdentified
+  transformations:
+    - function: generate_previous_identifications
+    - function: drop_unmapped_columns
+    - function: group_by_and_aggregate
+      params:
+        group_by_column: catalogNumber
+        aggregate_column: previousIdentifications
+        as_list: false
 
 # exsicat:
 #   extract:
@@ -246,4 +262,8 @@ merges:
   - source: namn
     left_on: katalognamnsID
     right_on: namnID
+    how: left
+  - source: best
+    left_on: catalogNumber
+    right_on: catalogNumber
     how: left
