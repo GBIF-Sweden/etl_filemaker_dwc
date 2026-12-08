@@ -379,7 +379,7 @@ def split(df: pd.DataFrame, column: str, delimiter: str) -> pd.DataFrame:
     return df
 
 
-def group_by_and_aggregate(df: pd.DataFrame, group_by_column: str, aggregate_column: str, 
+def group_by_and_aggregate(df: pd.DataFrame, group_by_column: str, aggregate_column: str,
                            as_list: bool = True) -> pd.DataFrame:
     """Groups by the group_by_column and aggregates the values of the aggregate_column into a flat list"""
     df = df.copy()

@@ -24,6 +24,7 @@ from transformation.domain import (
     add_taxon_rank,
     add_has_image,
     generate_previous_identifications,
+    generate_kbo_associated_media,
 )
 from transformation.domain_pal import (
     move_entities_to_column,
@@ -103,6 +104,7 @@ TRANSFORMATION_DISPATCHER: Dict[str, Callable] = {
     "add_taxon_rank": add_taxon_rank,
     "add_has_image": add_has_image,
     "generate_previous_identifications": generate_previous_identifications,
+    "generate_kbo_associated_media": generate_kbo_associated_media,
 }
 
 

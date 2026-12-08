@@ -237,3 +237,17 @@ def generate_previous_identifications(df: pd.DataFrame) -> pd.DataFrame:
     df["previousIdentifications"] = df.apply(format_identification, axis=1)
 
     return df
+
+
+def generate_kbo_associated_media(df: pd.DataFrame) -> pd.DataFrame:
+    """Generates the associatedMedia column by combining image-related information."""
+    df = df.copy()
+
+    def format_associatedMedia(row: pd.Series) -> str:
+        parts = [str(row["creator"]).strip(),
+                 f"[{str(row["identifier"]).strip()}]"]
+        return " ".join(parts)
+
+    df["associatedMedia"] = df.apply(format_associatedMedia, axis=1)
+
+    return df

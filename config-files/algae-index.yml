@@ -136,8 +136,7 @@ occurrence:
 multimedia:
   defaults:
     collectionCode: Algae
-    institutionCode: S
-    license: http://creativecommons.org/licenses/by/4.0/legalcode
+    institutionCode: NRM
   extract:
     delimiter: ;
     encoding: utf8
@@ -145,46 +144,34 @@ multimedia:
   mapping:
     _fk_registreringsnummer: catalogNumber
     fotograf: creator
-    bildtext_krypto_s: description
     webbsoekvaeg1: identifier
-  unmapped: []
+  unmapped:
+    - motiv_id
+    - bildtext_krypto_s
+    - foerstabild_boolean
+    - undermapp3
+    - bredd
+    - hoejd
+    - creator
+    - identifier
+    - collectionCode
+    - institutionCode
+    - catalogNumber
   transformations:
     - function: generate_occ_id_triplet
-      params: {}
-    - function: addprefix
-      params:
-        target_column: identifier
-        prefix: https://media-service.nrm.se/images?dataset=kbo&id=
-    - function: drop_matched_string
-      params:
-        column_to_check: identifier
-        string_to_match: tumme
-    - function: drop_matched_string
-      params:
-        column_to_check: identifier
-        string_to_match: stor
-    - function: drop_unmapped_columns
-      params: {}
     - function: drop_empty_rows
       params:
         column_to_check: identifier
+    - function: generate_kbo_associated_media
+    - function: drop_unmapped_columns
+    - function: group_by_and_aggregate
+      params:
+        group_by_column: occurrenceID
+        aggregate_column: associatedMedia
+        as_list: false
   load:
-    database_hostname: localhost
-    database_name: local_filemaker_exports
-    database_port: '3306'
-    database_table: multimedia_algae
-    database_table_pk_column: 'identifier'
-    delimiter: "\t"
-    encoding: utf8
-    targetFilePath: ./data/BOT/processed/multimedia_algae.csv
     write_to_db: false
-    write_to_file: true
-    dwc_fields:
-      - occurrenceID
-      - identifier
-      - creator
-      - description
-      - license
+    write_to_file: false
 
 katalog:
   extract:
@@ -255,6 +242,10 @@ best:
 #     srcFilePath: ./data/BOT/verbatim/alger/naturarvexsickat.csv
 
 merges:
+  - source: multimedia
+    left_on: occurrenceID
+    right_on: occurrenceID
+    how: left
   - source: katalog
     left_on: katalogID
     right_on: katalogID
