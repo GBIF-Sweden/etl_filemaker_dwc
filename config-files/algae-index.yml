@@ -195,6 +195,10 @@ multimedia:
         group_by_column: occurrenceID
         aggregate_column: associatedMedia
         as_list: false
+    - function: add_column
+      params:
+        column: hasImage
+        value: true
   load:
     write_to_db: false
     write_to_file: false

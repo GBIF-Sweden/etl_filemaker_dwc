@@ -52,5 +52,6 @@ id: av_123491
 
 Algae
 =====
-exsiccate is not mapped as it is no used in the UI
-exsiccate and exsiccateNumber can probably be removed from schema
+- exsiccate is not mapped as it is no used in the UI
+- exsiccate and exsiccateNumber can probably be removed from schema
+- images are shown duplicated in the UI
