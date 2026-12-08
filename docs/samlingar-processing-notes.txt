@@ -48,3 +48,9 @@ id: av_123491
     startDayOfYear (OLD only): "121"
     verbatimEventDate (OLD only): "1522-05"
     year (OLD only): "1522"
+
+
+Algae
+=====
+exsiccate is not mapped as it is no used in the UI
+exsiccate and exsiccateNumber can probably be removed from schema

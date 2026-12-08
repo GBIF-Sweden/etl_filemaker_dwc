@@ -111,6 +111,8 @@ occurrence:
     - function: drop_unmapped_columns
       params: {}
   unmapped:
+    - _kf_exsickat
+    - exsickatnummer
     - RT90E
     - RT90E_tolk
     - RT90N
@@ -186,6 +188,7 @@ katalog:
     - allt_registrerat_utomnorden
   transformations:
     - function: drop_unmapped_columns
+
 namn:
   extract:
     delimiter: ;
@@ -234,12 +237,6 @@ best:
         group_by_column: catalogNumber
         aggregate_column: previousIdentifications
         as_list: false
-
-# exsicat:
-#   extract:
-#     delimiter: ;
-#     encoding: utf8
-#     srcFilePath: ./data/BOT/verbatim/alger/naturarvexsickat.csv
 
 merges:
   - source: multimedia
