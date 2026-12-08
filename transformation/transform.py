@@ -23,8 +23,6 @@ from transformation.domain import (
     generate_index_id,
     add_taxon_rank,
     add_has_image,
-    generate_previous_identifications,
-    generate_kbo_associated_media,
 )
 from transformation.domain_pal import (
     move_entities_to_column,
@@ -34,6 +32,11 @@ from transformation.domain_pal import (
     pal_fix_synonyms_index,
     pal_move_continents,
     pal_move_oceans,
+)
+from transformation.domain_bot import (
+    bot_generate_previous_identifications,
+    bot_generate_associated_media,
+    bot_generate_synonyms,
 )
 from transformation.generic import (
     addprefix,
@@ -103,8 +106,9 @@ TRANSFORMATION_DISPATCHER: Dict[str, Callable] = {
     "convert_date_columns": convert_date_columns,
     "add_taxon_rank": add_taxon_rank,
     "add_has_image": add_has_image,
-    "generate_previous_identifications": generate_previous_identifications,
-    "generate_kbo_associated_media": generate_kbo_associated_media,
+    "bot_generate_previous_identifications": bot_generate_previous_identifications,
+    "bot_generate_associated_media": bot_generate_associated_media,
+    "bot_generate_synonyms": bot_generate_synonyms,
 }
 
 
