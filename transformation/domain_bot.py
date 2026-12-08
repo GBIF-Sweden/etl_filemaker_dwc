@@ -50,18 +50,17 @@ def bot_generate_synonyms(df: pd.DataFrame) -> pd.DataFrame:
 
     species = df["scientificName"].fillna("")
     author = df["scientificNameAuthorship"].fillna("")
-    is_not_current = df["isCurrent"].eq(0)
 
-    df["synonyms"] = species.where(is_not_current, pd.NA)
-    df["synonymAuthor"] = (species + " " + author).str.strip().where(is_not_current, pd.NA)
+    df["synonyms"] = species
+    df["synonymAuthor"] = (species + " " + author).str.strip()
 
     agg_dict: Dict[str, Any] = {
         col: "first"
         for col in df.columns
         if col not in ["synonyms", "synonymAuthor", "katalogID"]
     }
-    agg_dict["synonyms"] = lambda x: x.dropna().tolist()
-    agg_dict["synonymAuthor"] = lambda x: x.dropna().tolist()
+    agg_dict["synonyms"] = lambda x: x.tolist()[1:]
+    agg_dict["synonymAuthor"] = lambda x: x.tolist()[1:]
 
     df2 = df.groupby("katalogID", as_index=False).agg(agg_dict)
 
