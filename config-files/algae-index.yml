@@ -226,9 +226,8 @@ namn:
     namn: scientificName
     auktor: scientificNameAuthorship
     slaekte: genus
-    aktuellt_namn: isCurrent
+    katalogID: namn_katalogID
   transformations:
-    - function: bot_generate_synonyms
     - function: duplicate_column
       params:
         source_column: scientificName
@@ -237,8 +236,25 @@ namn:
   unmapped:
     - skapad_datum
     - aendrad_datum
-    - katalogID
-    - isCurrent
+    - aktuellt_namn
+
+synonym:
+  extract:
+    delimiter: ;
+    encoding: utf8
+    srcFilePath: ./data/BOT/verbatim/alger/naturarvnamn.csv
+  mapping:
+    namnID: synonym_namnID
+  transformations:
+    - function: bot_generate_synonyms
+    - function: drop_unmapped_columns
+  unmapped:
+    - skapad_datum
+    - aendrad_datum
+    - aktuellt_namn
+    - namn
+    - auktor
+    - slaekte
 
 best:
   extract:
@@ -281,6 +297,21 @@ merges:
     left_on: katalognamnsID
     right_on: namnID
     how: left
+  - source: synonym
+    left_on: namn_katalogID
+    right_on: katalogID
+    how: left
+    post_process:
+      unmapped:
+        - katalogID_x
+        - katalogID_y
+        - katalognamnsID
+        - namnID
+        - namn_katalogID
+        - synonym_namnID
+      transformations:
+        - function: bot_clean_synonyms
+        - function: drop_unmapped_columns
   - source: best
     left_on: catalogNumber
     right_on: catalogNumber

@@ -37,6 +37,7 @@ from transformation.domain_bot import (
     bot_generate_previous_identifications,
     bot_generate_associated_media,
     bot_generate_synonyms,
+    bot_clean_synonyms,
 )
 from transformation.generic import (
     addprefix,
@@ -111,6 +112,7 @@ TRANSFORMATION_DISPATCHER: Dict[str, Callable] = {
     "bot_generate_previous_identifications": bot_generate_previous_identifications,
     "bot_generate_associated_media": bot_generate_associated_media,
     "bot_generate_synonyms": bot_generate_synonyms,
+    "bot_clean_synonyms": bot_clean_synonyms,
 }
 
 
@@ -174,6 +176,7 @@ def merge_dataframes(
                 left_on=spec["left_on"],
                 right_on=spec["right_on"],
             )
+            base_df = apply_transformations(base_df, spec["post_process"])
         except KeyError as e:
             logging.error(f"Merge failed due to missing column: {e}")
             raise

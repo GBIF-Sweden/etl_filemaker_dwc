@@ -98,6 +98,7 @@ def get_merge_specifications(
                 "left_on": merge_cfg["left_on"],
                 "right_on": merge_cfg["right_on"],
                 "how": merge_cfg.get("how", "left"),
+                "post_process": merge_cfg.get("post_process", {}),
             }
         )
     return merge_specs
