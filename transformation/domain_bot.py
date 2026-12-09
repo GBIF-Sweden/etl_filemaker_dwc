@@ -10,7 +10,7 @@ def bot_generate_previous_identifications(df: pd.DataFrame) -> pd.DataFrame:
     def format_identification(row: pd.Series) -> str:
         scientific_name = row["scientificName"]
         if pd.isna(scientific_name) or not str(scientific_name).strip():
-            return ""
+            return pd.NA
 
         parts = [str(scientific_name).strip()]
         identified_by = row["identifiedBy"]
@@ -24,6 +24,7 @@ def bot_generate_previous_identifications(df: pd.DataFrame) -> pd.DataFrame:
         return " ".join(parts)
 
     df["previousIdentifications"] = df.apply(format_identification, axis=1)
+    df = df[df["previousIdentifications"].notna()]
 
     return df
 
