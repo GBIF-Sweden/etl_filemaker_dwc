@@ -4,11 +4,13 @@ import pandas as pd
 from fuzzywuzzy import fuzz
 
 
-def generate_occ_id_triplet(df: pd.DataFrame, collection_code_column: str = 'collectionCode') -> pd.DataFrame:
+def generate_occ_id_triplet(df: pd.DataFrame,
+                            collection_code_column: str = 'collectionCode',
+                            institution_code_column: str = 'institutionCode') -> pd.DataFrame:
     """Generates occurrenceID from institutionCode, collectionCode, and catalogNumber."""
     df = df.copy()
     try:
-        required_cols = ["institutionCode", collection_code_column, "catalogNumber"]
+        required_cols = [institution_code_column, collection_code_column, "catalogNumber"]
         if not all(col in df.columns for col in required_cols):
             missing = [col for col in required_cols if col not in df.columns]
             raise KeyError(
@@ -20,7 +22,7 @@ def generate_occ_id_triplet(df: pd.DataFrame, collection_code_column: str = 'col
             & df["catalogNumber"].astype(str).str.strip().ne("")
         )
         df["occurrenceID"] = (
-            df["institutionCode"]
+            df[institution_code_column]
             .astype(str)
             .str.cat(
                 [df[collection_code_column].astype(str), df["catalogNumber"].astype(str)],

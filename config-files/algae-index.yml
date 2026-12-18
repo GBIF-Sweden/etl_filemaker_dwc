@@ -6,6 +6,7 @@ occurrence:
     collectionCodeDwc: Algae
     basisOfRecord: PreservedSpecimen
     institutionCode: NRM
+    institutionCodeDwc: S
   extract:
     delimiter: ;
     encoding: utf8
@@ -50,6 +51,7 @@ occurrence:
     - function: generate_occ_id_triplet
       params: 
         collection_code_column: collectionCodeDwc
+        institution_code_column: institutionCodeDwc
     - function: generate_index_id
       params:
         prefix: algae
@@ -151,6 +153,7 @@ occurrence:
     - verbatimCoordinates_1
     - verbatimCoordinates_2
     - collectionCodeDwc
+    - institutionCodeDwc
   load:
     database_table_pk_column: 'occurrenceID'
     write_to_db: false
@@ -162,7 +165,7 @@ occurrence:
 multimedia:
   defaults:
     collectionCode: Algae
-    institutionCode: NRM
+    institutionCode: S
   extract:
     delimiter: ;
     encoding: utf8
