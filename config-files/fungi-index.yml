@@ -1,0 +1,320 @@
+dataset: fungi
+occurrence:
+  defaults:
+    basisOfRecord: PreservedSpecimen
+    collectionName: Fungi Collection
+    collectionCode: fungi
+    collectionCodeDwc: S-Fungi
+    institutionCode: NRM
+    institutionCodeDwc: S
+  extract:
+    delimiter: ;
+    encoding: utf8
+    srcFilePath: ./data/BOT/verbatim/svampar/naturarvkollekt.csv
+    quotechar: \"
+  dtype:
+    registreringsnummer_text: str
+    insamlingsnummer: str
+    insamlingsaar: str
+    insamlingsmaanad: str
+    insamlingsdag: str
+  mapping:
+    registreringsnummer_text: catalogNumber
+    skapad_datum: catalogedDate
+    aendrad_datum: modified
+    lokal: locality
+    habitat_substrat: habitat
+    land: country
+    provins: stateProvince
+    distrikt: district
+    kontinent: continent
+    webbkoordinat: verbatimCoordinates
+    insamlare: collectors
+    insamlingsaar: year
+    insamlingsmaanad: month
+    insamlingsdag: day
+    slutaar: endyear
+    slutmaanad: endmonth
+    slutdag: endday
+    typ: typeStatus
+    annan_etikettinformation: occurrenceRemarks
+    namn_med_auktor: originalnameBasionym
+    spritsamling: preparations
+  transformations:
+    - function: clean_whitespace
+      params: {}
+    - function: drop_empty_rows
+      params:
+        column_to_check: catalogNumber
+    - function: generate_occ_id_triplet
+      params: 
+        collection_code_column: collectionCodeDwc
+        institution_code_column: institutionCodeDwc
+    - function: generate_index_id
+      params:
+        prefix: fungi
+    - function: trim_value
+      params:
+        column: year
+        value: ".0"
+        from_start: False
+    - function: trim_value
+      params:
+        column: month
+        value: ".0"
+        from_start: False
+    - function: trim_value
+      params:
+        column: day
+        value: ".0"
+        from_start: False
+    - function: trim_value
+      params:
+        column: endyear
+        value: ".0"
+        from_start: False
+    - function: trim_value
+      params:
+        column: endmonth
+        value: ".0"
+        from_start: False
+    - function: trim_value
+      params:
+        column: endday
+        value: ".0"
+        from_start: False
+    - function: create_date
+      params:
+        col_year: year
+        col_month: month
+        col_day: day
+        col_date: eventDate
+        validate_and_clean: true
+    - function: duplicate_column
+      params:
+        source_column: eventDate
+        target_column: verbatimEventDate
+    - function: convert_date_columns
+      params:
+        date_column: eventDate
+    - function: create_day_of_year
+      params:
+        col_date: eventDate
+        col_day_of_year: startDayOfYear
+    - function: convert_date_columns
+      params:
+        date_column: catalogedDate
+    - function: convert_date_columns
+      params:
+        date_column: modified
+    - function: split_to_columns
+      params:
+        column: verbatimCoordinates
+        delimiter: "/"
+    - function: dms_to_decimal_coordinate
+      params:
+        dms_column: verbatimCoordinates_1
+        decimal_column: decimalLatitude
+    - function: dms_to_decimal_coordinate
+      params:
+        dms_column: verbatimCoordinates_2
+        decimal_column: decimalLongitude
+    - function: validate_decimal_coordinates
+    - function: join_columns
+      params:
+        firstcolumn: decimalLatitude
+        secondcolumn: decimalLongitude
+        targetcolumn: lat_long
+        delimiter: ","
+    - function: duplicate_column
+      params:
+        source_column: lat_long
+        target_column: geo
+    - function: drop_unmapped_columns
+      params: {}
+  unmapped:
+    - _kf_exsickat
+    - exsickatnummer
+    - RT90E
+    - RT90E_tolk
+    - RT90N
+    - RT90N_tolk
+    - Rubin1
+    - Rubin1_tolk
+    - Rubin2
+    - Rubin2_tolk
+    - webbkoordinat_tolk
+    - altitud_max_ft
+    - altitud_max_m
+    - altitud_min_ft
+    - altitud_min_m
+    - insamlingsnummer
+    - verbatimCoordinates_1
+    - verbatimCoordinates_2
+    - collectionCodeDwc
+    - institutionCodeDwc
+  load:
+    database_table_pk_column: 'occurrenceID'
+    write_to_db: false
+    write_to_file: false
+    write_to_dwca: false
+    write_to_index: true
+    index_path: ./data/BOT/processed/index_fungi.json
+
+multimedia:
+  defaults:
+    collectionCode: S-Fungi
+    institutionCode: S
+  extract:
+    delimiter: ;
+    encoding: utf8
+    srcFilePath: ./data/BOT/verbatim/KboBilder.csv
+  mapping:
+    _fk_registreringsnummer: catalogNumber
+    fotograf: creator
+    webbsoekvaeg1: identifier
+  unmapped:
+    - motiv_id
+    - bildtext_krypto_s
+    - foerstabild_boolean
+    - undermapp3
+    - bredd
+    - hoejd
+    - creator
+    - identifier
+    - collectionCode
+    - institutionCode
+    - catalogNumber
+  transformations:
+    - function: generate_occ_id_triplet
+    - function: drop_empty_rows
+      params:
+        column_to_check: identifier
+    - function: bot_generate_associated_media
+    - function: drop_unmapped_columns
+    - function: group_by_and_aggregate
+      params:
+        group_by_column: occurrenceID
+        aggregate_column: associatedMedia
+        as_list: false
+    - function: add_column
+      params:
+        column: hasImage
+        value: true
+  load:
+    write_to_db: false
+    write_to_file: false
+
+katalog:
+  extract:
+    delimiter: ;
+    encoding: latin1
+    srcFilePath: ./data/BOT/verbatim/svampar/naturarvkatalog.csv
+  mapping:
+    familj: family
+  unmapped:
+    - allt_registrerat_norden
+    - allt_registrerat_totalt
+    - allt_registrerat_utomnorden
+  transformations:
+    - function: drop_unmapped_columns
+
+namn:
+  extract:
+    delimiter: ;
+    encoding: utf8
+    srcFilePath: ./data/BOT/verbatim/svampar/naturarvnamn.csv
+  mapping:
+    namn: scientificName
+    auktor: scientificNameAuthorship
+    slaekte: genus
+    katalogID: namn_katalogID
+  transformations:
+    - function: duplicate_column
+      params:
+        source_column: scientificName
+        target_column: species
+    - function: drop_unmapped_columns
+  unmapped:
+    - skapad_datum
+    - aendrad_datum
+    - aktuellt_namn
+
+synonym:
+  extract:
+    delimiter: ;
+    encoding: utf8
+    srcFilePath: ./data/BOT/verbatim/svampar/naturarvnamn.csv
+  mapping:
+    namnID: synonym_namnID
+  transformations:
+    - function: bot_generate_synonyms
+    - function: drop_unmapped_columns
+  unmapped:
+    - skapad_datum
+    - aendrad_datum
+    - aktuellt_namn
+    - namn
+    - auktor
+    - slaekte
+
+best:
+  extract:
+    delimiter: ;
+    encoding: utf8
+    srcFilePath: ./data/BOT/verbatim/svampar/naturarvbest.csv
+  mapping:
+    registreringsnummer: catalogNumber
+    artnamn_med_auktor: scientificName
+    bestaemmare: identifiedBy
+    aartal: yearIdentified
+  unmapped:
+    - kommentar
+    - bestaemningsordning
+    - bestaemningsID
+    - skapad_datum
+    - aendrad_datum
+    - scientificName
+    - identifiedBy
+    - yearIdentified
+  transformations:
+    - function: bot_generate_previous_identifications
+    - function: drop_unmapped_columns
+    - function: group_by_and_aggregate
+      params:
+        group_by_column: catalogNumber
+        aggregate_column: previousIdentifications
+        as_list: false
+
+merges:
+  - source: multimedia
+    left_on: occurrenceID
+    right_on: occurrenceID
+    how: left
+  - source: katalog
+    left_on: katalogID
+    right_on: katalogID
+    how: left
+  - source: namn
+    left_on: katalognamnsID
+    right_on: namnID
+    how: left
+  - source: synonym
+    left_on: namn_katalogID
+    right_on: katalogID
+    how: left
+    post_process:
+      unmapped:
+        - katalogID_x
+        - katalogID_y
+        - katalognamnsID
+        - namnID
+        - namn_katalogID
+        - synonym_namnID
+      transformations:
+        - function: bot_clean_synonyms
+        - function: drop_unmapped_columns
+  - source: best
+    left_on: catalogNumber
+    right_on: catalogNumber
+    how: left
